@@ -25,10 +25,10 @@ const HIDES = { // name, height a hider must clear, what turns up when it is emp
 const JUNK = { skull: 'A skull. It’s smiling, but they all do that.', teddy: 'The teddy bear is damp. And heavier than it should be.', ball: 'You nudge the ball. Something in the dark nudges it back.', shoe: 'One small shoe. Too old to belong to any of them.', lantern: 'The lantern is lit. So who lit it?', mushrooms: 'You do not lick the mushrooms. Good.', sign: 'Helpful signage.', bones: 'Chicken bones. Please be chicken bones.', doll: 'The doll was not looking at you before.' };
 const SIGNS = ['TURN\nBACK', 'FREE HUGS\n(BEHIND YOU)', 'NO SCREAMING\nAFTER 9 PM', 'DO NOT FEED\nTHE ZOMBIE', 'LAST TOILET\n400 MILES', 'YOU ARE HERE\n(SADLY)'];
 const MONSTERS = {
-  zombie: { name: 'Zombie', say: ['Braaaains… oh. Never mind. I’ll keep looking.', 'Sorry. I’m not a morning person. Or a person.'] },
-  ghost: { name: 'Ghost', say: ['You scream louder than I do. Teach me.', 'Nine hundred years of practice, and THAT got you?'] },
+  zombie: { name: 'Zombie', say: ['Braaaains… oh. Never mind. I’ll keep looking.', 'Sorry. I’m not a morning person. Or a person.', 'Have you seen my nose? I had it this morning.'] },
+  ghost: { name: 'Ghost', say: ['You scream louder than I do. Teach me.', 'Nine hundred years of practice, and THAT got you?', 'Too much? I’ve been told I’m too much.', 'Hi. I’m new here. I died on Tuesday.'] },
   frank: { name: 'Frankenstein’s monster', say: ['Me sorry. Do you have phone charger? Bolts not decorative.', 'Fire bad. Your haircut also bad.'] },
-  werewolf: { name: 'Werewolf', say: ['Awoo. Sorry. Reflex. Who’s a scared human? You are!', 'I was going to eat you, but you smell like fear and crisps.'] },
+  werewolf: { name: 'Werewolf', say: ['Awoo. Sorry. Reflex. Who’s a scared human? You are!', 'I was going to eat you, but you smell like fear and crisps.', 'Got a tennis ball? No reason. Just asking.'] },
   spider: { name: 'Spider', say: ['Eight eyes, and I still didn’t need to see that face.', 'I knitted you a web. You ran through it. Rude.'] },
   pumpkin: { name: 'Scarecrow', say: ['I only had to scare crows. You were a bonus.', 'My head is a vegetable. What’s your excuse?'] },
 };
@@ -40,8 +40,8 @@ const GOSSIP = [c => `Fine, I’ll help. Try ${c}. I heard sniffling.`, c => `Go
 const KEY = 'find-lost-kids-v1'; let S, cell, idx = -1, busy = false, timers = [], sprites = {}, bubbleAt = null, token = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 function newGame(who = '') {
-  const kinds = shuffle([...Object.keys(KIDS).map(kid => ({ kind: 'kid', kid })), ...Object.keys(MONSTERS).map((m, i) => ({ kind: 'scare', monster: m, mimic: i % 2 === 0, ambush: false })), ...['zombie', 'ghost', 'frank'].map(m => ({ kind: 'joke', monster: m })), ...[1, 1, 1, 0, 0].map(honest => ({ kind: 'minion', honest: !!honest })), ...Array.from({ length: 6 }, () => ({ kind: 'quiet' }))]);
-  shuffle(kinds.filter(k => k.kind === 'scare')).slice(0, 2).forEach(k => { k.ambush = true; });
+  const kinds = shuffle([...Object.keys(KIDS).map(kid => ({ kind: 'kid', kid })), ...[...Object.keys(MONSTERS), 'ghost', 'ghost', 'werewolf', 'zombie'].map((m, i) => ({ kind: 'scare', monster: m, mimic: i % 2 === 0, ambush: false })), ...['zombie', 'ghost', 'frank'].map(m => ({ kind: 'joke', monster: m })), ...[1, 1, 1, 0, 0].map(honest => ({ kind: 'minion', honest: !!honest })), ...Array.from({ length: 2 }, () => ({ kind: 'quiet' }))]);
+  shuffle(kinds.filter(k => k.kind === 'scare')).slice(0, 3).forEach(k => { k.ambush = true; });
   let well = true, decoys = 3; const clueNames = Object.values(KIDS).map(k => k.clue);
   const cells = kinds.map((k, i) => {
     const n = Math.random() < .5 ? 4 : 3, hides = shuffle(Object.keys(HIDES)); if (k.kind === 'kid' && well) { hides.splice(hides.indexOf('well'), 1); hides.unshift('well'); well = false; }
@@ -180,10 +180,10 @@ async function home() { const my = ++token, was = idx; leaveScene(); if (!$('#ce
 function route() { const h = location.hash.slice(1), i = 'ABCDE'.indexOf(h[0]) + (h[1] - 1) * 5; if (h === 'photo' && S.won) return photo(); if (/^[A-E][1-5]$/.test(h)) return enter(i); home(); }
 addEventListener('hashchange', route); const toMap = () => { location.hash = ''; };
 $('#back').onclick = toMap; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cell').hidden) toMap(); });
-const intro = () => { $('#who').value = S.who; $('#intro').showModal(); };
+const DEFAULT_NAME = 'Bod', intro = () => { $('#who').value = S.who || DEFAULT_NAME; $('#intro').showModal(); };
 $('#restart').onclick = () => { if (S.cells.some(c => c.visits) && !confirm('Start over? The kids will be hidden somewhere new.')) return; newGame(S.who); drawHub(); intro(); };
 $('#again').onclick = () => { newGame(S.who); toMap(); };
-$('#intro').addEventListener('close', () => { S.who = $('#who').value.trim(); S.began = true; save(); unlock(); ambience(.5); });
+$('#intro').addEventListener('close', () => { S.who = $('#who').value.trim() || DEFAULT_NAME; S.began = true; save(); unlock(); ambience(.5); });
 $$('[data-mute]').forEach(b => { b.onclick = () => { unlock(); setMuted(!muted); muteUi(); }; });
 let down = null; const stage = $('#stage');
 stage.addEventListener('pointerdown', e => { unlock(); down = { x: e.clientX, y: e.clientY, pan: R.cam.panT, moved: false }; stage.setPointerCapture(e.pointerId); aim(e); });
