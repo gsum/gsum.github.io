@@ -1,0 +1,12 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import { THREE, bake, pack } from './core.js'; import { SPRITES, CAM, jungle } from './models.js';
+window.names = Object.keys(SPRITES);
+window.sprite = (n, k = 1, passes = 96) => { const [fn, b, ppm0, o = {}] = SPRITES[n], ppm = ppm0 * k, W = Math.ceil((b[1] - b[0]) * ppm), H = Math.ceil((b[3] - b[2]) * ppm);
+  const s = new THREE.Scene(); s.add(fn()); s.updateMatrixWorld(true); const t = o.tilt ?? .14, cy = (b[2] + b[3]) / 2, cx = (b[0] + b[1]) / 2, cam = new THREE.OrthographicCamera(b[0] - cx, b[1] - cx, (b[3] - b[2]) / 2, -(b[3] - b[2]) / 2, .1, 30); cam.position.set(cx, cy + Math.sin(t) * 10, Math.cos(t) * 10); cam.lookAt(cx, cy, 0);
+  const r = pack(bake(s, cam, W, H, { passes, center: [cx, cy, 0], radius: o.r ?? Math.max(b[1] - b[0], b[3] - b[2]) * .66 }), {}); const base = H / 2 + cy * Math.cos(t) * ppm; return { ...r, ppm, ax: (-b[0] * ppm - r.x0) / r.w, ay: (base - r.y0) / r.h }; };
+window.plate = (seed, W, H, passes = 96) => { const s = new THREE.Scene(); s.add(jungle(seed)); s.updateMatrixWorld(true); const cam = new THREE.PerspectiveCamera(50, W / H, .3, 80), f = CAM.f; cam.position.set(0, CAM.y, 0); const n = .3, a = W / H / 2 / f * n, top = CAM.horizon / f * n, bot = -(1 - CAM.horizon) / f * n;
+  cam.updateProjectionMatrix = () => { cam.projectionMatrix.makePerspective(-a, a, top, bot, n, 80); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); };
+  return pack(bake(s, cam, W, H, { passes, center: [0, 2, -11], radius: 17, shadow: 4096, bias: .02, moon: [-.45, .8, -.42] }), { crop: false, depth: true, q: .8, nq: .8, aoMin: .1 }); };
+window.ready = 1;
+</script>

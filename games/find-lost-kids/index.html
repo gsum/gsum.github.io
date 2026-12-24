@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find All Lost Kids</title>
+  <meta name="description" content="Five kids are lost in a haunted jungle. Search 25 clearings by flashlight and bring them home.">
+  <meta name="theme-color" content="#060c0d">
+  <link rel="icon" href="../../img/fav-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="hub">
+    <header>
+      <a class="quiet" href="../../games.html">All games</a>
+      <div class="tools"><button class="quiet" id="restart">New game</button><button class="quiet" data-mute></button></div>
+      <h1>Find All Lost Kids</h1>
+      <p class="count" aria-live="polite"><b data-found>0</b>/5 Kids Found</p>
+    </header>
+    <div class="board">
+      <div id="grid" role="group" aria-label="Jungle map, 5 by 5 clearings"></div>
+      <aside aria-label="Missing kids"><h2>Missing</h2><ul id="posters"></ul></aside>
+    </div>
+  </main>
+
+  <section id="cell" hidden aria-label="Jungle clearing">
+    <div id="stage"></div>
+    <div class="bar"><button id="back">Back to map</button><p class="count"><b data-found>0</b>/5 Kids Found</p><span><i id="where"></i><button data-mute></button></span></div>
+    <div id="spots"></div>
+    <div id="bubble" role="status" hidden></div>
+    <p id="caption" role="status"></p>
+    <div id="photo" hidden><h2>All five kids are safe</h2><p id="rank"></p><dl id="stats"></dl><button id="again">Play again</button></div>
+  </section>
+  <div id="veil" aria-hidden="true"></div>
+
+  <dialog id="intro">
+    <form method="dialog">
+      <h2>Five kids went into the jungle.<br>None came back for dinner.</h2>
+      <p>Search the 25 clearings with your flashlight. Each kid left a piece of clothing near their hiding place, so check it against the posters. Then tap where you think they are.</p>
+      <p>Other things hide there too. Some of them drop clothes on purpose.</p>
+      <label for="who">What should the jungle call you? <small>Optional</small></label>
+      <input id="who" maxlength="14" autocomplete="off" spellcheck="false">
+      <button>Enter the jungle</button>
+      <p class="warn">Contains jump scares and sudden loud screams. Headphones help you hear where the giggling comes from.</p>
+    </form>
+  </dialog>
+  <noscript>This game needs JavaScript.</noscript>
+  <script>
+    // Browsers block modules and WebGL images on file:// pages, so explain instead of showing an empty map.
+    if (location.protocol === 'file:') document.querySelector('.board').innerHTML = '<p>This game needs a web server. In the project folder, run <b>python3 -m http.server 8765</b>, then open <a style="color:#f2c46b" href="http://localhost:8765/games/find-lost-kids/">localhost:8765/games/find-lost-kids</a>.</p>';
+  </script>
+  <script src="vendor/pixi.min.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
